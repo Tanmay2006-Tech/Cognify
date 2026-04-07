@@ -1,0 +1,116 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  email         String    @unique
+  name          String?
+  imageUrl      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  marksEntries  MarksEntry[]
+  studyPlans    StudyPlan[]
+  weeklyProgress WeeklyProgress[]
+}
+
+model MarksEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  subject     String
+  marks       Float
+  maxMarks    Float    @default(100)
+  percentage  Float
+  category    Category
+  exam        String?
+  semester    String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  recommendations Recommendation[]
+
+  @@index([userId])
+  @@index([category])
+}
+
+model Recommendation {
+  id            String     @id @default(cuid())
+  marksEntryId  String
+  marksEntry    MarksEntry @relation(fields: [marksEntryId], references: [id], onDelete: Cascade)
+  
+  type          RecommendationType
+  title         String
+  description   String     @db.Text
+  priority      Priority
+  estimatedTime String?
+  resources     Json?      // Array of resource links
+  
+  completed     Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+}
+
+model StudyPlan {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title       String
+  description String?  @db.Text
+  subjects    Json     // Array of subjects with time allocation
+  startDate   DateTime
+  endDate     DateTime
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model WeeklyProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  weekStart   DateTime
+  weekEnd     DateTime
+  avgScore    Float
+  improvement Float    @default(0)
+  subjects    Json     // Snapshot of subject scores
+  
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([weekStart])
+}
+
+enum Category {
+  WEAK
+  AVERAGE
+  STRONG
+}
+
+enum RecommendationType {
+  VIDEO
+  PRACTICE
+  READING
+  EXERCISE
+  REVISION
+  ASSESSMENT
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
