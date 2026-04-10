@@ -6,11 +6,12 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, BookOpen, Upload, BarChart3, Lightbulb,
-  Calendar, ChevronLeft, ChevronRight, GraduationCap, Settings,
-  Sparkles, TrendingUp,
+  Calendar, ChevronLeft, ChevronRight, Settings,
+  Sparkles, TrendingUp, FileSpreadsheet, Users,
 } from 'lucide-react';
 import { UserButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
+import { Logo } from '@/components/branding/logo';
 
 const navItems = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -19,6 +20,8 @@ const navItems = [
   { href: '/dashboard/recommendations', label: 'Recommendations', icon: Lightbulb },
   { href: '/dashboard/progress', label: 'Progress', icon: TrendingUp },
   { href: '/dashboard/study-plan', label: 'Study Plan', icon: Calendar },
+  { href: '/dashboard/report', label: 'Report Center', icon: FileSpreadsheet },
+  { href: '/dashboard/mentor', label: 'Mentor Workspace', icon: Users },
 ];
 
 export function Sidebar() {
@@ -33,21 +36,25 @@ export function Sidebar() {
     >
       {/* Logo */}
       <div className="flex h-16 items-center px-4 border-b border-border">
-        <Link href="/dashboard" className="flex items-center gap-3 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500">
-            <GraduationCap className="h-4 w-4 text-white" />
-          </div>
+        <Link href="/dashboard" className="overflow-hidden">
           <AnimatePresence>
-            {!collapsed && (
-              <motion.span
+            {!collapsed ? (
+              <motion.div
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
                 transition={{ duration: 0.2 }}
-                className="font-display font-bold text-foreground text-sm tracking-tight whitespace-nowrap"
               >
-                StudyAI
-              </motion.span>
+                <Logo href={null} />
+              </motion.div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <Logo href={null} compact />
+              </motion.div>
             )}
           </AnimatePresence>
         </Link>
@@ -111,9 +118,9 @@ export function Sidebar() {
           >
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="h-3.5 w-3.5 text-brand-500" />
-              <span className="text-xs font-semibold text-brand-600 dark:text-brand-400">AI Powered</span>
+              <span className="text-xs font-semibold text-brand-600 dark:text-brand-400">Intelligence layer</span>
             </div>
-            <p className="text-xs text-muted-foreground">Smart recommendations tailored to your learning style</p>
+            <p className="text-xs text-muted-foreground">Adaptive recommendations tailored to your study pattern</p>
           </motion.div>
         )}
       </AnimatePresence>

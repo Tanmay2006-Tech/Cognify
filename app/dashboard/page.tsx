@@ -7,16 +7,22 @@ import { StatsCard } from '@/components/dashboard/stats-card';
 import { PerformanceChart } from '@/components/charts/performance-chart';
 import { WeeklyChart } from '@/components/charts/weekly-chart';
 import { RecommendationCard } from '@/components/dashboard/recommendation-card';
+import { WhatIfSimulator } from '@/components/dashboard/what-if-simulator';
+import { AiCoach } from '@/components/dashboard/ai-coach';
+import { FocusMode } from '@/components/dashboard/focus-mode';
+import { GamificationPanel } from '@/components/dashboard/gamification-panel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { generateSummaryStats } from '@/lib/analysis';
+import { generateStudyPrediction } from '@/lib/ai/predictor';
+import { generateGamificationStats } from '@/lib/gamification';
+import { generateSmartInsights } from '@/lib/insights';
 import { getCategoryBg, getCategoryLabel, formatPercentage } from '@/lib/utils';
-import { Category } from '@prisma/client';
 import {
   BarChart3, BookOpen, AlertTriangle, TrendingUp,
-  ArrowRight, Plus, Sparkles
+  ArrowRight, Plus, BrainCircuit, TrendingDown, FileSpreadsheet, Signal
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -42,7 +48,7 @@ export default async function DashboardPage() {
   }
 
   // Fetch data
-  const [allEntries, weeklyProgress, topRecs] = await Promise.all([
+  const [allEntries, weeklyProgress, topRecs, highPriorityOpenCount, totalRecCount, completedRecCount] = await Promise.all([
     user ? prisma.marksEntry.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
@@ -63,6 +69,24 @@ export default async function DashboardPage() {
       take: 4,
       orderBy: { createdAt: 'desc' },
     }) : [],
+    user ? prisma.recommendation.count({
+      where: {
+        marksEntry: { userId: user.id },
+        completed: false,
+        priority: 'HIGH',
+      },
+    }) : 0,
+    user ? prisma.recommendation.count({
+      where: {
+        marksEntry: { userId: user.id },
+      },
+    }) : 0,
+    user ? prisma.recommendation.count({
+      where: {
+        marksEntry: { userId: user.id },
+        completed: true,
+      },
+    }) : 0,
   ]);
 
   // Latest per subject
@@ -82,6 +106,18 @@ export default async function DashboardPage() {
   }));
 
   const stats = latestEntries.length > 0 ? generateSummaryStats(analysisResults) : null;
+  const prediction = latestEntries.length > 0
+    ? generateStudyPrediction({
+      subjectResults: analysisResults.map((entry) => ({
+        subject: entry.subject,
+        percentage: entry.percentage,
+        category: entry.category,
+      })),
+      weeklyAverages: weeklyProgress.map((entry) => entry.avgScore),
+      weeklyImprovements: weeklyProgress.map((entry) => entry.improvement),
+      incompleteHighPriorityCount: highPriorityOpenCount,
+    })
+    : null;
 
   const chartData = latestEntries.map(e => ({
     subject: e.subject.length > 10 ? e.subject.substring(0, 10) + '…' : e.subject,
@@ -96,7 +132,35 @@ export default async function DashboardPage() {
     average: wp.avgScore,
   }));
 
+  const weekOverWeekDelta = weeklyData.length >= 2
+    ? weeklyData[weeklyData.length - 1].average - weeklyData[weeklyData.length - 2].average
+    : 0;
+
+  const smartInsights = generateSmartInsights(
+    weeklyProgress.map((entry) => ({ avgScore: entry.avgScore, weekStart: entry.weekStart })),
+    allEntries.map((entry) => ({
+      subject: entry.subject,
+      percentage: entry.percentage,
+      createdAt: entry.createdAt,
+    }))
+  );
+
+  const weakestSubject = latestEntries
+    .slice()
+    .sort((a, b) => a.percentage - b.percentage)[0];
+
   const firstName = clerkUser?.firstName || 'Student';
+  const gamification = generateGamificationStats({
+    subjects: analysisResults.map((entry) => ({
+      subject: entry.subject,
+      percentage: entry.percentage,
+      category: entry.category,
+    })),
+    completedRecommendations: completedRecCount,
+    totalRecommendations: totalRecCount,
+    weeklyImprovement: weekOverWeekDelta,
+    consistencyWeeks: weeklyData.length,
+  });
 
   return (
     <div>
@@ -134,7 +198,7 @@ export default async function DashboardPage() {
                 title="Overall Average"
                 value={formatPercentage(stats.avgPercentage)}
                 subtitle="Across all subjects"
-                icon={TrendingUp}
+                icon="trending"
                 color="brand"
                 delay={0}
               />
@@ -142,7 +206,7 @@ export default async function DashboardPage() {
                 title="Needs Attention"
                 value={stats.weak}
                 subtitle={`${stats.weak} subject${stats.weak !== 1 ? 's' : ''} below 50%`}
-                icon={AlertTriangle}
+                icon="alert"
                 color="weak"
                 delay={0.05}
               />
@@ -150,7 +214,7 @@ export default async function DashboardPage() {
                 title="On Track"
                 value={stats.average}
                 subtitle="Subjects 50–75%"
-                icon={BookOpen}
+                icon="book"
                 color="average"
                 delay={0.1}
               />
@@ -158,7 +222,7 @@ export default async function DashboardPage() {
                 title="Strong Subjects"
                 value={stats.strong}
                 subtitle="Subjects above 75%"
-                icon={Sparkles}
+                icon="sparkles"
                 color="strong"
                 delay={0.15}
               />
@@ -253,6 +317,142 @@ export default async function DashboardPage() {
                 </CardContent>
               </Card>
             </div>
+
+            {/* AI prediction panel */}
+            {prediction && (
+              <>
+                <Card className="border-brand-500/20 bg-brand-500/[0.04]">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BrainCircuit className="h-4 w-4 text-brand-500" />
+                      AI Forecast
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Recommended Hours/Week</p>
+                      <p className="text-xl font-semibold tabular-nums text-foreground">{prediction.recommendedHoursPerWeek}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Expected Improvement</p>
+                      <p className="text-xl font-semibold tabular-nums text-foreground">+{prediction.expectedScoreImprovement.toFixed(1)} pts</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Risk / Confidence</p>
+                      <p className="text-xl font-semibold tabular-nums text-foreground">
+                        {(prediction.riskProbability * 100).toFixed(0)}% / {(prediction.confidence * 100).toFixed(0)}%
+                      </p>
+                    </div>
+                    <p className="sm:col-span-3 text-xs text-muted-foreground leading-relaxed">
+                      {prediction.explainability}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <Card className="premium-card border-border/70">
+                    <CardContent className="p-4">
+                      <p className="text-xs text-muted-foreground mb-1">Key Insight</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        {weakestSubject
+                          ? `${weakestSubject.subject} is your biggest drag at ${weakestSubject.percentage.toFixed(1)}%`
+                          : 'No weak subject trend yet'}
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="premium-card border-border/70">
+                    <CardContent className="p-4">
+                      <p className="text-xs text-muted-foreground mb-1">Momentum</p>
+                      <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                        {weekOverWeekDelta >= 0 ? (
+                          <TrendingUp className="h-4 w-4 text-emerald-500" />
+                        ) : (
+                          <TrendingDown className="h-4 w-4 text-rose-500" />
+                        )}
+                        {weekOverWeekDelta >= 0 ? '+' : ''}{weekOverWeekDelta.toFixed(1)}% WoW
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="premium-card border-border/70">
+                    <CardContent className="p-4">
+                      <p className="text-xs text-muted-foreground mb-1">Next Best Action</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        Complete {highPriorityOpenCount} high-priority action{highPriorityOpenCount === 1 ? '' : 's'} this week.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <Card className="premium-card border-border/70">
+                    <CardContent className="p-4">
+                      <p className="text-xs text-muted-foreground mb-1">You vs Last Week</p>
+                      <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                        <Signal className="h-4 w-4 text-brand-500" />
+                        {smartInsights.improvementPercent >= 0 ? '+' : ''}{smartInsights.improvementPercent.toFixed(1)}%
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="premium-card border-border/70">
+                    <CardContent className="p-4">
+                      <p className="text-xs text-muted-foreground mb-1">Top Improving Subject</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        {smartInsights.topImprovingSubject
+                          ? `${smartInsights.topImprovingSubject} (${smartInsights.topImprovingDelta >= 0 ? '+' : ''}${smartInsights.topImprovingDelta.toFixed(1)} pts)`
+                          : 'Need more history'}
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="premium-card border-border/70">
+                    <CardContent className="p-4">
+                      <p className="text-xs text-muted-foreground mb-1">Risk Subject Alert</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        {smartInsights.droppingSubject && smartInsights.droppingDelta < 0
+                          ? `${smartInsights.droppingSubject} (${smartInsights.droppingDelta.toFixed(1)} pts)`
+                          : 'No critical drop detected'}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <Card className="premium-card border-border/70">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm">AI Insights</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {smartInsights.narrative.map((line, index) => (
+                      <p key={`${line}-${index}`} className="text-xs text-muted-foreground leading-relaxed">{line}</p>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                <WhatIfSimulator baseline={prediction} />
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <GamificationPanel stats={gamification} />
+                  <FocusMode />
+                  <AiCoach
+                    weakestSubject={weakestSubject?.subject ?? null}
+                    averageScore={stats.avgPercentage}
+                  />
+                </div>
+
+                <Card className="premium-card border-border/70">
+                  <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Performance Report Center</p>
+                      <p className="text-xs text-muted-foreground">Export your Cognify report as structured JSON for portfolio and analytics use.</p>
+                    </div>
+                    <Link href="/dashboard/report">
+                      <Button variant="outline" className="gap-2">
+                        <FileSpreadsheet className="h-4 w-4" />
+                        Open Report Hub
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              </>
+            )}
           </>
         )}
       </div>

@@ -63,3 +63,20 @@ export interface ApiResponse<T = unknown> {
   error?: string;
   message?: string;
 }
+
+export interface PredictionFactor {
+  name: string;
+  impact: number;
+  direction: 'up' | 'down';
+}
+
+export interface StudyPredictionPayload {
+  recommendedHoursPerWeek: number;
+  expectedScoreImprovement: number;
+  riskProbability: number;
+  confidence: number;
+  riskLevel: 'low' | 'medium' | 'high';
+  priority: Priority;
+  factors: PredictionFactor[];
+  explainability: string;
+}

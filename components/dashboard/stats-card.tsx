@@ -1,15 +1,24 @@
 // components/dashboard/stats-card.tsx
 'use client';
 import { motion } from 'framer-motion';
-import { LucideIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, AlertTriangle, BookOpen, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+
+const iconMap = {
+  trending: TrendingUp,
+  alert: AlertTriangle,
+  book: BookOpen,
+  sparkles: Sparkles,
+} as const;
+
+type IconName = keyof typeof iconMap;
 
 interface StatsCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
-  icon: LucideIcon;
+  icon: IconName;
   trend?: number;
   color?: 'default' | 'weak' | 'average' | 'strong' | 'brand';
   delay?: number;
@@ -23,17 +32,18 @@ const colorMap = {
   brand: { icon: 'text-brand-500', bg: 'bg-brand-500/10', glow: 'shadow-brand-500/10' },
 };
 
-export function StatsCard({ title, value, subtitle, icon: Icon, trend, color = 'default', delay = 0 }: StatsCardProps) {
+export function StatsCard({ title, value, subtitle, icon, trend, color = 'default', delay = 0 }: StatsCardProps) {
   const colors = colorMap[color];
+  const Icon = iconMap[icon];
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      whileHover={{ y: -2 }}
+      whileHover={{ y: -4, scale: 1.01 }}
     >
-      <Card className={cn('overflow-hidden', colors.glow && `shadow-lg ${colors.glow}`)}>
+      <Card className={cn('premium-card overflow-hidden border-border/70 transition-all duration-300 hover:border-brand-500/40', colors.glow && `shadow-lg ${colors.glow}`)}>
         <CardContent className="p-5">
           <div className="flex items-start justify-between">
             <div className="flex-1">
@@ -54,7 +64,7 @@ export function StatsCard({ title, value, subtitle, icon: Icon, trend, color = '
               </div>
               {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
             </div>
-            <div className={cn('rounded-xl p-2.5', colors.bg)}>
+            <div className={cn('rounded-xl p-2.5 transition-transform duration-300 hover:scale-105', colors.bg)}>
               <Icon className={cn('h-5 w-5', colors.icon)} />
             </div>
           </div>

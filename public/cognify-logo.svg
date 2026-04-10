@@ -1,0 +1,35 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g1" x1="118" y1="126" x2="394" y2="386" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="0.52" stop-color="#6D63E9"/>
+      <stop offset="1" stop-color="#C026D3"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="116" y1="132" x2="392" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#93C5FD" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#A78BFA" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#F0ABFC" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="white"/>
+  <path d="M162 278C162 206.163 220.163 148 292 148H328" stroke="url(#g1)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M342 160C286.935 160 238 198.935 238 254C238 309.065 286.935 348 342 348" stroke="url(#g1)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M168 170C132 203 120 239 120 266C120 336.382 177.618 394 248 394" stroke="url(#g1)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M120 266H230" stroke="url(#g1)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M230 266H290" stroke="url(#g1)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M290 266H392" stroke="url(#g1)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M248 394L290 348L214 348L248 394Z" fill="url(#g1)"/>
+  <circle cx="120" cy="266" r="18" fill="white" stroke="url(#g1)" stroke-width="12"/>
+  <circle cx="214" cy="348" r="18" fill="white" stroke="url(#g1)" stroke-width="12"/>
+  <circle cx="248" cy="266" r="18" fill="white" stroke="url(#g1)" stroke-width="12"/>
+  <circle cx="290" cy="348" r="18" fill="white" stroke="url(#g1)" stroke-width="12"/>
+  <circle cx="342" cy="160" r="18" fill="url(#g1)"/>
+  <circle cx="392" cy="266" r="18" fill="white" stroke="url(#g1)" stroke-width="12"/>
+  <circle cx="252" cy="156" r="18" fill="white" stroke="url(#g1)" stroke-width="12"/>
+  <circle cx="288" cy="266" r="18" fill="white" stroke="url(#g1)" stroke-width="12"/>
+  <circle cx="168" cy="170" r="16" fill="url(#g2)"/>
+  <circle cx="200" cy="214" r="10" fill="url(#g2)" opacity="0.8"/>
+  <circle cx="318" cy="210" r="10" fill="url(#g2)" opacity="0.85"/>
+  <circle cx="286" cy="306" r="10" fill="url(#g2)" opacity="0.85"/>
+  <circle cx="198" cy="310" r="10" fill="url(#g2)" opacity="0.8"/>
+</svg>

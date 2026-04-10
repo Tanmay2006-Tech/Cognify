@@ -1,32 +1,41 @@
 // app/layout.tsx
 import type { Metadata } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
+import { DM_Sans, Instrument_Serif } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from '@/components/ui/toaster';
+import { CommandPalette } from '@/components/layout/command-palette';
 import './globals.css';
 
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-geist-sans',
+  display: 'swap',
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-cal',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: { default: 'StudyAI — AI-Powered Study Recommendations', template: '%s | StudyAI' },
-  description: 'Analyze your academic performance and get personalized AI-powered study recommendations to achieve your goals.',
-  keywords: ['study', 'AI', 'recommendations', 'education', 'marks', 'performance'],
+  title: { default: 'Cognify — AI Study Intelligence', template: '%s | Cognify' },
+  description: 'Analyze your academic performance with predictive insights, adaptive study plans, and actionable recommendations from Cognify.',
+  keywords: ['study', 'AI', 'recommendations', 'education', 'marks', 'performance', 'Cognify'],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider>
       <html lang="en" suppressHydrationWarning>
-        <head>
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-          <link
-            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Instrument+Serif:ital@0;1&display=swap"
-            rel="stylesheet"
-          />
-        </head>
-        <body className="font-sans antialiased">
+        <body className={`${dmSans.variable} ${instrumentSerif.variable} font-sans antialiased`}>
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
             {children}
             <Toaster />
+            <CommandPalette />
           </ThemeProvider>
         </body>
       </html>

@@ -53,7 +53,7 @@ export function PerformanceChart({ data }: PerformanceChartProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.2 }}
     >
-      <Card>
+      <Card className="premium-card border-border/70 transition-all duration-300 hover:border-brand-500/30">
         <CardHeader>
           <CardTitle className="text-base">Subject Performance</CardTitle>
           <CardDescription>Score distribution across all subjects</CardDescription>

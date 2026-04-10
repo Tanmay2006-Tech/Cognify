@@ -40,7 +40,7 @@ export function WeeklyChart({ data }: WeeklyChartProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.3 }}
     >
-      <Card>
+      <Card className="premium-card border-border/70 transition-all duration-300 hover:border-brand-500/30">
         <CardHeader>
           <CardTitle className="text-base">Weekly Progress</CardTitle>
           <CardDescription>Average score trend over time</CardDescription>

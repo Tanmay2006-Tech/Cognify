@@ -14,12 +14,21 @@ model User {
   email         String    @unique
   name          String?
   imageUrl      String?
+  role          UserRole  @default(STUDENT)
+  mentorId      String?
+  mentor        User?     @relation("MentorStudents", fields: [mentorId], references: [id])
+  students      User[]    @relation("MentorStudents")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   marksEntries  MarksEntry[]
   studyPlans    StudyPlan[]
   weeklyProgress WeeklyProgress[]
+  predictionHistory PredictionHistory[]
+  plannerBlocks PlannerBlock[]
+
+  @@index([role])
+  @@index([mentorId])
 }
 
 model MarksEntry {
@@ -94,6 +103,42 @@ model WeeklyProgress {
   @@index([weekStart])
 }
 
+model PredictionHistory {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  predictedAverage   Float
+  expectedImprovement Float
+  riskProbability    Float
+  confidence         Float
+
+  actualAverage      Float?
+  realizedImprovement Float?
+  absoluteError      Float?
+
+  createdAt          DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model PlannerBlock {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dayOfWeek     Int
+  startHour     Int
+  durationMins  Int
+  subject       String
+  intensity     String
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, dayOfWeek])
+}
+
 enum Category {
   WEAK
   AVERAGE
@@ -113,4 +158,9 @@ enum Priority {
   HIGH
   MEDIUM
   LOW
+}
+
+enum UserRole {
+  STUDENT
+  MENTOR
 }

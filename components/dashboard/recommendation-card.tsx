@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/components/ui/use-toast';
 import { RecommendationType, Priority } from '@prisma/client';
 
 const typeIcons: Record<RecommendationType, typeof Video> = {
@@ -54,6 +55,7 @@ export function RecommendationCard({
   id, type, title, description, priority, estimatedTime,
   resources, completed, subject, onToggleComplete, delay = 0,
 }: RecommendationCardProps) {
+  const { toast } = useToast();
   const [isCompleted, setIsCompleted] = useState(completed);
   const [loading, setLoading] = useState(false);
   const Icon = typeIcons[type];
@@ -62,13 +64,29 @@ export function RecommendationCard({
     setLoading(true);
     const newValue = !isCompleted;
     try {
-      await fetch('/api/recommendations', {
+      const response = await fetch('/api/recommendations', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, completed: newValue }),
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to update recommendation state');
+      }
+
       setIsCompleted(newValue);
       onToggleComplete?.(id, newValue);
+      toast({
+        variant: 'success',
+        title: newValue ? 'Marked complete' : 'Marked pending',
+        description: title,
+      });
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: 'Update failed',
+        description: 'Please try again. Your recommendation was not changed.',
+      });
     } finally {
       setLoading(false);
     }
@@ -79,9 +97,9 @@ export function RecommendationCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay }}
-      whileHover={{ y: -1 }}
+      whileHover={{ y: -2 }}
     >
-      <Card className={cn('transition-all duration-200', isCompleted && 'opacity-60')}>
+      <Card className={cn('premium-card border-border/70 transition-all duration-300 hover:border-brand-500/35', isCompleted && 'opacity-60')}>
         <CardContent className="p-5">
           <div className="flex items-start gap-4">
             {/* Type Icon */}

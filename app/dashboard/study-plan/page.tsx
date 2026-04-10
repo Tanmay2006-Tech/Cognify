@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
 import { Header } from '@/components/layout/header';
 import { generateStudyPlan } from '@/lib/analysis';
+import { generateWeeklyTimeBlocks } from '@/lib/planner';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,16 +17,6 @@ const priorityColors: Record<string, string> = {
   Medium: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
   Low: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
 };
-
-const daySchedule = [
-  { day: 'Monday', focus: 'Weak subjects deep-dive' },
-  { day: 'Tuesday', focus: 'Practice problems' },
-  { day: 'Wednesday', focus: 'Review & revision' },
-  { day: 'Thursday', focus: 'Average subjects boost' },
-  { day: 'Friday', focus: 'Mock tests & assessment' },
-  { day: 'Saturday', focus: 'Strong subjects maintenance' },
-  { day: 'Sunday', focus: 'Rest & light review' },
-];
 
 export default async function StudyPlanPage() {
   const { userId } = await auth();
@@ -46,6 +37,8 @@ export default async function StudyPlanPage() {
   const studyPlan = latest.length > 0 ? generateStudyPlan(
     latest.map(e => ({ subject: e.subject, marks: e.marks, maxMarks: e.maxMarks, percentage: e.percentage, category: e.category, recommendations: [] }))
   ) : [];
+
+  const weeklyBlocks = generateWeeklyTimeBlocks(studyPlan);
 
   const totalHours = studyPlan.reduce((s, p) => s + p.hoursPerWeek, 0);
 
@@ -137,34 +130,34 @@ export default async function StudyPlanPage() {
 
           {/* Weekly schedule */}
           <div className="space-y-4">
-            <h2 className="text-sm font-semibold text-foreground">Suggested Weekly Schedule</h2>
+            <h2 className="text-sm font-semibold text-foreground">Personalized Time-Block Schedule</h2>
             <div className="space-y-2">
-              {daySchedule.map(({ day, focus }) => {
-                const isWeekend = day === 'Sunday';
-                return (
+              {weeklyBlocks.length === 0 ? (
+                <div className="rounded-xl border border-border p-3.5 text-xs text-muted-foreground">
+                  Time blocks will appear once we have enough data.
+                </div>
+              ) : (
+                weeklyBlocks.map((block, index) => (
                   <div
-                    key={day}
-                    className={`flex items-center gap-4 rounded-xl border border-border p-3.5 ${isWeekend ? 'opacity-60' : ''}`}
+                    key={`${block.day}-${block.subject}-${index}`}
+                    className="flex items-center gap-4 rounded-xl border border-border p-3.5"
                   >
                     <div className="w-24 shrink-0">
-                      <p className="text-xs font-semibold text-foreground">{day}</p>
+                      <p className="text-xs font-semibold text-foreground">{block.day}</p>
+                      <p className="text-[11px] text-muted-foreground">{block.startTime} - {block.endTime}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground flex-1">{focus}</p>
-                    {!isWeekend && (
-                      <span className="text-xs font-medium text-brand-500">
-                        {Math.round(totalHours / 6)}h
-                      </span>
-                    )}
+                    <p className="text-xs text-muted-foreground flex-1">{block.subject}</p>
+                    <span className="text-xs font-medium text-brand-500 capitalize">{block.intensity}</span>
                   </div>
-                );
-              })}
+                ))
+              )}
             </div>
 
             <Card className="border-brand-500/20 bg-brand-500/5">
               <CardContent className="p-4">
                 <p className="text-xs font-semibold text-brand-600 dark:text-brand-400 mb-1">💡 Pro Tip</p>
                 <p className="text-xs text-muted-foreground">
-                  Spend the first 15 minutes of each session reviewing yesterday's notes before diving into new material.
+                  Spend the first 15 minutes of each session reviewing yesterday&apos;s notes before diving into new material.
                   Spaced repetition improves retention by up to 80%.
                 </p>
               </CardContent>

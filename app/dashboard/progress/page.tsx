@@ -44,7 +44,7 @@ export default async function ProgressPage() {
     if (!acc[entry.subject]) acc[entry.subject] = [];
     acc[entry.subject].push(entry);
     return acc;
-  }, {} as Record<string, typeof allEntries>);
+  }, {} as Record<string, Array<(typeof allEntries)[number]>>);
 
   const hasData = weeklyData.length > 0 || allEntries.length > 0;
 
