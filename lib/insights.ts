@@ -41,9 +41,11 @@ export function generateSmartInsights(
   let droppingSubject: string | null = null;
   let droppingDelta = Number.POSITIVE_INFINITY;
 
-  for (const [subject, points] of grouped.entries()) {
-    const sorted = points.slice().sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    if (sorted.length < 2) continue;
+  grouped.forEach((points: SubjectPoint[], subject: string) => {
+    const sorted = points
+      .slice()
+      .sort((a: SubjectPoint, b: SubjectPoint) => b.createdAt.getTime() - a.createdAt.getTime());
+    if (sorted.length < 2) return;
     const delta = sorted[0].percentage - sorted[1].percentage;
 
     if (delta > topImprovingDelta) {
@@ -54,7 +56,7 @@ export function generateSmartInsights(
       droppingDelta = delta;
       droppingSubject = subject;
     }
-  }
+  });
 
   if (!Number.isFinite(topImprovingDelta)) topImprovingDelta = 0;
   if (!Number.isFinite(droppingDelta)) droppingDelta = 0;

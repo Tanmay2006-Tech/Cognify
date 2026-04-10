@@ -15,17 +15,24 @@ export interface PlannerBlockItem {
   intensity: 'deep' | 'moderate' | 'light';
 }
 
+interface QueueItem {
+  subject: string;
+  durationMins: number;
+  intensity: PlannerBlockItem['intensity'];
+}
+
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const START_HOURS = [17, 19, 18, 20, 17, 10];
 
 export function generateWeeklyTimeBlocks(items: PlannerInputItem[]): PlannerBlockItem[] {
-  const queue = items
+  const queue: QueueItem[] = items
     .slice()
     .sort((a, b) => b.hoursPerWeek - a.hoursPerWeek)
     .flatMap((item) => {
       const sessions = Math.max(1, Math.round(item.hoursPerWeek / 2));
       const durationMins = item.priority === 'High' ? 75 : item.priority === 'Medium' ? 60 : 45;
-      const intensity = item.priority === 'High' ? 'deep' : item.priority === 'Medium' ? 'moderate' : 'light';
+      const intensity: PlannerBlockItem['intensity'] =
+        item.priority === 'High' ? 'deep' : item.priority === 'Medium' ? 'moderate' : 'light';
       return Array.from({ length: sessions }).map(() => ({
         subject: item.subject,
         durationMins,

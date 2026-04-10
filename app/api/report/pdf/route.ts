@@ -206,7 +206,11 @@ export async function GET() {
     });
 
     const fileName = `cognify-report-${new Date().toISOString().split('T')[0]}.pdf`;
-    return new Response(bytes, {
+    const pdfArrayBuffer = bytes.buffer.slice(
+      bytes.byteOffset,
+      bytes.byteOffset + bytes.byteLength
+    ) as ArrayBuffer;
+    return new Response(pdfArrayBuffer, {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
